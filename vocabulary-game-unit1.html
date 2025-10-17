@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Master - Literary Terms & Rhetoric</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--dark);
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            color: var(--dark);
+            opacity: 0.8;
+            font-size: 1.1rem;
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .game-modes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .mode-card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .mode-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .mode-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .mode-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .mode-description {
+            color: var(--dark);
+            opacity: 0.7;
+        }
+
+        .game-container {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .game-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .score-display {
+            display: flex;
+            gap: 2rem;
+            font-size: 1.2rem;
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .score-label {
+            color: var(--dark);
+            opacity: 0.7;
+        }
+
+        .score-value {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-error {
+            background: var(--error);
+            color: var(--white);
+        }
+
+        /* Flashcard Styles */
+        .flashcard-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+            perspective: 1000px;
+        }
+
+        .flashcard {
+            width: 100%;
+            max-width: 600px;
+            height: 350px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, var(--secondary), #c026d3);
+            color: var(--white);
+            transform: rotateY(180deg);
+        }
+
+        .card-content {
+            text-align: center;
+            font-size: 1.3rem;
+            line-height: 1.6;
+        }
+
+        .card-term {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .card-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        /* Quiz Styles */
+        .quiz-question {
+            background: var(--light);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .option {
+            padding: 1.5rem;
+            background: var(--white);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .option.selected {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        .option.correct {
+            background: var(--success);
+            color: var(--white);
+            border-color: var(--success);
+            animation: pulse 0.5s ease;
+        }
+
+        .option.incorrect {
+            background: var(--error);
+            color: var(--white);
+            border-color: var(--error);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Matching Game Styles */
+        .matching-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .matching-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .match-item {
+            padding: 1rem;
+            background: var(--light);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            border: 2px solid transparent;
+        }
+
+        .match-item:hover {
+            transform: translateX(5px);
+            border-color: var(--primary);
+        }
+
+        .match-item.selected {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .match-item.matched {
+            background: var(--success);
+            color: var(--white);
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .match-item.matched:hover {
+            transform: none;
+            border-color: transparent;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--light);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 1rem 2rem;
+            background: var(--white);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+
+        .toast.success {
+            border-left: 5px solid var(--success);
+        }
+
+        .toast.success .toast-icon {
+            color: var(--success);
+        }
+
+        .toast.error {
+            border-left: 5px solid var(--error);
+        }
+
+        .toast.error .toast-icon {
+            color: var(--error);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .game-modes {
+                grid-template-columns: 1fr;
+            }
+
+            .matching-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quiz-options {
+                grid-template-columns: 1fr;
+            }
+
+            .flashcard {
+                height: 300px;
+            }
+
+            .card-term {
+                font-size: 1.5rem;
+            }
+
+            .card-content {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: none;
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--light);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Game Over Screen */
+        .game-over {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .game-over.active {
+            display: block;
+        }
+
+        .game-over h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .final-score {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--dark);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--light);
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: var(--dark);
+            opacity: 0.7;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📚 Vocabulary Master</h1>
+        <p class="subtitle">Master Literary Terms & Rhetorical Devices</p>
+    </header>
+
+    <main>
+        <section class="game-modes" id="gameModes">
+            <div class="mode-card" onclick="startGame('flashcards')">
+                <div class="mode-icon">🎴</div>
+                <h2 class="mode-title">Flashcards</h2>
+                <p class="mode-description">Review terms with interactive flashcards</p>
+            </div>
+            <div class="mode-card" onclick="startGame('quiz')">
+                <div class="mode-icon">📝</div>
+                <h2 class="mode-title">Quiz Mode</h2>
+                <p class="mode-description">Test your knowledge with multiple choice</p>
+            </div>
+            <div class="mode-card" onclick="startGame('matching')">
+                <div class="mode-icon">🎯</div>
+                <h2 class="mode-title">Matching Game</h2>
+                <p class="mode-description">Match terms with their definitions</p>
+            </div>
+        </section>
+
+        <!-- Flashcard Game -->
+        <section class="game-container" id="flashcardGame">
+            <div class="game-header">
+                <h2>Flashcards</h2>
+                <div class="score-display">
+                    <div class="score-item">
+                        <span class="score-label">Card:</span>
+                        <span class="score-value" id="cardNumber">1</span>
+                    </div>
+                    <div class="score-item">
+                        <span class="score-label">Total:</span>
+                        <span class="score-value" id="totalCards">100</span>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="backToMenu()">Back to Menu</button>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="flashcardProgress"></div>
+            </div>
+            <div class="flashcard-container">
+                <div class="flashcard" id="flashcard" onclick="flipCard()">
+                    <div class="card-face card-front">
+                        <div class="card-content">
+                            <div class="card-term" id="flashcardTerm">Loading...</div>
+                            <div class="card-hint">Click to flip</div>
+                        </div>
+                    </div>
+                    <div class="card-face card-back">
+                        <div class="card-content" id="flashcardDefinition">Loading...</div>
+                        <div class="card-hint">Click to flip back</div>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 2rem;">
+                <button class="btn btn-secondary" onclick="previousCard()">Previous</button>
+                <button class="btn btn-primary" onclick="nextCard()">Next</button>
+                <button class="btn btn-success" onclick="shuffleCards()">Shuffle</button>
+            </div>
+        </section>
+
+        <!-- Quiz Game -->
+        <section class="game-container" id="quizGame">
+            <div class="game-header">
+                <h2>Quiz Mode</h2>
+                <div class="score-display">
+                    <div class="score-item">
+                        <span class="score-label">Score:</span>
+                        <span class="score-value" id="quizScore">0</span>
+                    </div>
+                    <div class="score-item">
+                        <span class="score-label">Question:</span>
+                        <span class="score-value" id="questionNumber">1</span>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="backToMenu()">Back to Menu</button>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="quizProgress"></div>
+            </div>
+            <div id="quizContent">
+                <div class="quiz-question">
+                    <div class="question-text" id="questionText">Loading question...</div>
+                </div>
+                <div class="quiz-options" id="quizOptions">
+                    <!-- Options will be generated here -->
+                </div>
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn btn-primary" id="nextQuestionBtn" onclick="nextQuestion()" style="display: none;">Next Question</button>
+                </div>
+            </div>
+            <div class="game-over" id="quizGameOver">
+                <h2>Quiz Complete!</h2>
+                <div class="final-score">Your Score: <span id="finalQuizScore">0</span>/10</div>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="correctAnswers">0</div>
+                        <div class="stat-label">Correct</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="incorrectAnswers">0</div>
+                        <div class="stat-label">Incorrect</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="accuracyRate">0%</div>
+                        <div class="stat-label">Accuracy</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="restartQuiz()">Play Again</button>
+            </div>
+        </section>
+
+        <!-- Matching Game -->
+        <section class="game-container" id="matchingGame">
+            <div class="game-header">
+                <h2>Matching Game</h2>
+                <div class="score-display">
+                    <div class="score-item">
+                        <span class="score-label">Matches:</span>
+                        <span class="score-value" id="matchCount">0</span>
+                    </div>
+                    <div class="score-item">
+                        <span class="score-label">Attempts:</span>
+                        <span class="score-value" id="attemptCount">0</span>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="backToMenu()">Back to Menu</button>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="matchingProgress"></div>
+            </div>
+            <div class="matching-grid" id="matchingGrid">
+                <div class="matching-column" id="termsColumn">
+                    <!-- Terms will be generated here -->
+                </div>
+                <div class="matching-column" id="definitionsColumn">
+                    <!-- Definitions will be generated here -->
+                </div>
+            </div>
+            <div class="game-over" id="matchingGameOver">
+                <h2>Matching Complete!</h2>
+                <div class="final-score">You matched all pairs in <span id="finalAttempts">0</span> attempts!</div>
+                <button class="btn btn-primary" onclick="restartMatching()">Play Again</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toastIcon"></span>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        // Vocabulary Data
+        const vocabulary = [
+            { term: "Advertisement", definition: "A notice or announcement promoting an idea or product" },
+            { term: "Allegory", definition: "A story in which multiple characters, places, or events have symbolic meaning" },
+            { term: "Alliteration", definition: "The repetition of a sound at the beginning of two or more words in a phrase or sentence" },
+            { term: "Allusion", definition: "A reference within a text to a person, place, event, or another work of literature" },
+            { term: "Ally Character", definition: "A friend to the protagonist or someone who tries to support the protagonist through their conflict or struggle" },
+            { term: "Anaphora", definition: "The repetition of a word at the beginning of successive phrases, clauses, or sentences, especially for rhetorical effect" },
+            { term: "Anecdote", definition: "A short, personal story used to make a point or illustrate an idea" },
+            { term: "Antithesis", definition: "Pairing opposite or contrasting ideas in a way that uses similar sentence structure to make the contrast more noticeable" },
+            { term: "Antagonist", definition: "The person or thing that creates the conflict or problem for the protagonist to fight against" },
+            { term: "Argument", definition: "A genre of writing in which the writer conveys their position on a topic and uses rhetoric, evidence, and reasoning to persuade others" },
+            { term: "Audience", definition: "The group of people that a piece of writing, media, or art is intended for" },
+            { term: "Block Quoting", definition: "A long quote that's formatted differently from regular quotations to set it apart from the rest of the text" },
+            { term: "Burden of Proof Fallacy", definition: "A logical fallacy that occurs when someone claims something is true unless someone can prove it false" },
+            { term: "Cadence", definition: "A speaker's rhythm or flow that is created through the words they choose to emphasize, their pace, and the up and down movement of their pitch" },
+            { term: "Campaign", definition: "An organized plan to convey a message, specifically through social media" },
+            { term: "Central Idea", definition: "The main point an author makes in a nonfiction text (or a section of a nonfiction text)" },
+            { term: "Character Change", definition: "The way a character's attitude, beliefs, or personality change throughout the story" },
+            { term: "Characterization", definition: "The ways an author reveals and develops a character's personality" },
+            { term: "Claim", definition: "Statement that reveals what a writer is proving in one paragraph or one section of a larger text" },
+            { term: "Color Theory", definition: "The use and combination of color to express a message" },
+            { term: "Complex Thesis", definition: "A thesis statement that fully addresses the prompt, synthesizes the main points, and briefly addresses a counterclaim" },
+            { term: "Concluding Paragraph", definition: "The final paragraph in an essay that restates the thesis and summarizes the essay's key ideas" },
+            { term: "Concrete Details", definition: "Details from texts that are specific and observable" },
+            { term: "Conflict", definition: "The struggle between two opposing forces in a story" },
+            { term: "Context", definition: "Information that clarifies what is happening in a moment or situation" },
+            { term: "Copy", definition: "Text in an advertisement meant to support its slogan and persuade a target audience to action" },
+            { term: "Counterclaim", definition: "An argument that supports the opposing viewpoint" },
+            { term: "Credibility", definition: "Quality of being trusted or believable" },
+            { term: "Descriptive Language", definition: "Vivid details or adjectives that help the audience picture ideas/topics in their mind" },
+            { term: "Dialogue", definition: "The spoken conversation between characters in a story or play" },
+            { term: "Diction", definition: "Careful selection of words to convey a particular message" },
+            { term: "Direct Address", definition: "A rhetorical technique when speakers speak right to the audience or a specific group within it, using specific words to identify them" },
+            { term: "Dramatic Irony", definition: "When the audience knows something that one or more characters in a story do not" },
+            { term: "Email", definition: "A genre of writing that includes exchanging messages between two parties, ranging from personal to professional communications" },
+            { term: "Enjambment", definition: "In poetry, the continuation of a sentence without a pause or punctuation at the end of the line" },
+            { term: "Epigraph", definition: "Short quotations or phrases placed at the beginning of a text" },
+            { term: "Epiphany", definition: "A sudden realization or insight that offers a new perspective" },
+            { term: "Ethos", definition: "When a speaker establishes their authority to speak on a subject to get their audience to trust them" },
+            { term: "Extended Metaphor", definition: "A comparison that is continued over the course of a text with multiple references" },
+            { term: "False Dilemma", definition: "A logical fallacy that occurs when someone presents only two options or sides to an issue, when there are actually more possibilities" },
+            { term: "Figurative Language", definition: "Language that goes beyond the literal meaning of the words" },
+            { term: "Finding", definition: "A conclusion about your data or survey results" },
+            { term: "Foil Character", definition: "A character who has a different or opposite personality from the protagonist and is used to point out specific character traits of the protagonist" },
+            { term: "Foreshadowing", definition: "Details authors provide that hint at an event that will happen later in the story" },
+            { term: "Free Verse", definition: "Poems without a clear rhyme scheme or traditional form" },
+            { term: "Hashtag", definition: "A hash symbol, followed by a keyword, that is used in social media to connect similar content" },
+            { term: "Hyperbole", definition: "An extreme exaggeration used to emphasize a point or convey an emotion" },
+            { term: "Imagery", definition: "Vivid description of how something looks, sounds, smells, tastes, or feels" },
+            { term: "Images", definition: "A visual representation of an idea or message" },
+            { term: "In-Text Citation", definition: "Naming the source of data or research in the sentence it is used" },
+            { term: "Infographic", definition: "A collection of images, facts, and short text that provides basic, easily understood information about a topic" },
+            { term: "Introductory Paragraph", definition: "The first paragraph in an essay that introduces the essay topic and states the thesis" },
+            { term: "Juxtaposition", definition: "A literary technique where two ideas are placed next to each other to reveal a contrast" },
+            { term: "Line", definition: "In a poem, a group of words arranged in a row" },
+            { term: "Line Break", definition: "In a poem, the end of one line and the start of the next" },
+            { term: "Local Research", definition: "Conducting or giving a survey to gather a school's or community's opinion on a topic" },
+            { term: "Logical Fallacy", definition: "A flawed argument that uses incorrect or irrelevant information to reach a conclusion" },
+            { term: "Logos", definition: "When a speaker uses reasons and facts to get their audience to think logically" },
+            { term: "Medium", definition: "The way information is shared" },
+            { term: "Memoir", definition: "An author's narrative about their own personal experiences" },
+            { term: "Message", definition: "A central idea communicated to an audience" },
+            { term: "Metaphor", definition: "A direct comparison between two things to suggest a likeness" },
+            { term: "Monologue", definition: "A long speech delivered by one character directly to the audience or other characters that reveals a character's inner conflicts and point of view" },
+            { term: "Mood", definition: "The atmosphere and the emotion in a text" },
+            { term: "Narrative Point of View", definition: "The viewpoint a story is told from" },
+            { term: "Near Rhyme", definition: "A type of rhyme formed by words with similar but not identical sounds" },
+            { term: "Objective", definition: "Neutral, without any personal opinions or beliefs" },
+            { term: "Oxymoron", definition: "A figure of speech that combines contradictory terms for effect" },
+            { term: "Parallel Structure", definition: "Using the same pattern of words, phrases, and tense in a sentence" },
+            { term: "Pathos", definition: "When a speaker tries to get their audience to feel a particular emotion to connect with them" },
+            { term: "Personal Anecdote", definition: "A brief story about a personal experience" },
+            { term: "Perspective", definition: "One way of viewing an event or issue" },
+            { term: "Pitch", definition: "A short, persuasive message intended to sell or gain approval" },
+            { term: "Plot", definition: "The events of a story" },
+            { term: "Point of View", definition: "A person or character's perspective on a topic" },
+            { term: "Post", definition: "Content shared through a social media profile; contains an image, caption, and hashtag" },
+            { term: "Poetic Structure", definition: "Refers to a poem's form (the number of lines and stanzas it has), rhyme scheme, and rhythm" },
+            { term: "Premise", definition: "An assumption that the audience agrees with, serving as the basis for the claims" },
+            { term: "Propaganda", definition: "The spreading of ideas, information, or rumor for the purpose of helping or injuring an institution, cause, or person" },
+            { term: "Protagonist", definition: "The main character of a story and the character whose conflict is the story's focus" },
+            { term: "Raw Data", definition: "Data collected and organized from a question's answer, but not yet processed or analyzed for further use" },
+            { term: "Reasoning", definition: "Explanations that connect the evidence to the claim and reveal why it is true" },
+            { term: "Rebuttal", definition: "Reasoning and evidence that attempts to disprove or point out weaknesses in the counterclaim" },
+            { term: "Refute", definition: "To prove that something is false" },
+            { term: "Register", definition: "The correct tone and word choice for the formality and familiarity of the audience" },
+            { term: "Relevant Evidence", definition: "Evidence that supports a claim" },
+            { term: "Repetition", definition: "When an author repeats a phrase, a word, or an idea throughout a text" },
+            { term: "Research", definition: "A study of sources and materials in order to find information about a subject" },
+            { term: "Resolution", definition: "How the conflict is solved in a story; the ending of a story" },
+            { term: "Rhetoric", definition: "The art of effective speaking or writing" },
+            { term: "Rhetorical Question", definition: "A question posed by a writer or speaker that they don't really expect the audience or reader to answer" },
+            { term: "Rhetorical Situation", definition: "The circumstances surrounding a speech that speakers consider to shape their speech" },
+            { term: "Rhyme Scheme", definition: "The pattern of rhyme created through the last syllable in each line" },
+            { term: "Rhythm", definition: "The sound and beat created in a poem by stressing some syllables and words more than others" },
+            { term: "Sage Character", definition: "A knowledgeable and wise character who helps the protagonist learn something about themselves or the world" },
+            { term: "Sample Size", definition: "The number of participants surveyed" },
+            { term: "Science Fiction", definition: "A genre of literature that includes scientific advancements, time travel, space travel and colonization, aliens, and fictional or future worlds" },
+            { term: "Search Term", definition: "A word or group of words entered into a search engine in order to find specific results" },
+            { term: "Second Person Point of View", definition: "When a narrator talks directly to the reader, addressing them as 'you'" },
+            { term: "Secondary Characters", definition: "Characters other than the protagonist who influence how the protagonist acts" },
+            { term: "Setting", definition: "The time and place where a story takes place" },
+            { term: "Situational Irony", definition: "Refers to an event that is the opposite from what a character or audience expects" },
+            { term: "Slogan", definition: "A short, memorable phrase used in advertising" },
+            { term: "Social Commentary", definition: "Expressing one's point of views or feelings towards society through literature, art, or media" },
+            { term: "Sonnet", definition: "A type of poem that has fourteen lines with a specific rhyme scheme and rhythm, ending in a rhyming couplet" },
+            { term: "Speaker", definition: "The narrator of a poem" },
+            { term: "Stage Directions", definition: "Italicized words in a play that provide information for how a scene or character should look or act" },
+            { term: "Stanza", definition: "In a poem, a group of lines that are set off from other groups by a space" },
+            { term: "Stanza Break", definition: "In a poem, the end of one stanza and the start of the next" },
+            { term: "Structure", definition: "The way a text is organized to produce a particular effect" },
+            { term: "Subject Line", definition: "Part of an email that introduces the topic to your audience in an attention-grabbing and short way" },
+            { term: "Survey", definition: "A form of data collection in which participants respond to questions about a particular topic" },
+            { term: "Survey Interview Script", definition: "A short script of how to introduce yourself, set the purpose for the survey, and support the responder to answer the questions" },
+            { term: "Suspense", definition: "A feeling of excitement, anxiety, or uncertainty about what will happen" },
+            { term: "Symbol", definition: "A word or object that represents an abstract concept: an idea or emotion" },
+            { term: "Theme", definition: "A universal message that can apply to real life or other stories" },
+            { term: "Thesis", definition: "Statement that provides the position and purpose for the argument" },
+            { term: "Tone", definition: "The speaker's attitude toward a topic; in a nonfiction text, this may be the author's attitude" },
+            { term: "Transitions", definition: "Words used to link or connect sentences" },
+            { term: "Variety of Evidence", definition: "Using data from research, information from experts, and real-life examples to support claims and reasons" },
+            { term: "Verse", definition: "Writing that is arranged in a rhythmic pattern, like a poem" },
+            { term: "Visual Composition", definition: "The placement of visual elements, such as images and text, on a page" },
+            { term: "Works Cited", definition: "A list of all the sources cited in a piece of writing or project; appears at the end of the work" }
+        ];
+
+        // Game State
+        let currentGame = null;
+        let flashcardIndex = 0;
+        let shuffledVocab = [];
+        let quizState = {
+            currentQuestion: 0,
+            score: 0,
+            questions: [],
+            answered: false
+        };
+        let matchingState = {
+            selectedTerm: null,
+            selectedDefinition: null,
+            matches: 0,
+            attempts: 0,
+            terms: [],
+            definitions: []
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            shuffledVocab = [...vocabulary].sort(() => Math.random() - 0.5);
+        });
+
+        // Navigation Functions
+        function startGame(mode) {
+            currentGame = mode;
+            document.getElementById('gameModes').style.display = 'none';
+            
+            // Hide all game containers
+            document.querySelectorAll('.game-container').forEach(container => {
+                container.classList.remove('active');
+            });
+            
+            // Show selected game
+            switch(mode) {
+                case 'flashcards':
+                    document.getElementById('flashcardGame').classList.add('active');
+                    initFlashcards();
+                    break;
+                case 'quiz':
+                    document.getElementById('quizGame').classList.add('active');
+                    initQuiz();
+                    break;
+                case 'matching':
+                    document.getElementById('matchingGame').classList.add('active');
+                    initMatching();
+                    break;
+            }
+        }
+
+        function backToMenu() {
+            currentGame = null;
+            document.getElementById('gameModes').style.display = 'grid';
+            document.querySelectorAll('.game-container').forEach(container => {
+                container.classList.remove('active');
+            });
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+            
+            toastMessage.textContent = message;
+            toast.className = `toast ${type}`;
+            toastIcon.textContent = type === 'success' ? '✓' : '✗';
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Flashcard Functions
+        function initFlashcards() {
+            flashcardIndex = 0;
+            updateFlashcard();
+            document.getElementById('totalCards').textContent = vocabulary.length;
+        }
+
+        function updateFlashcard() {
+            const term = shuffledVocab[flashcardIndex];
+            document.getElementById('flashcardTerm').textContent = term.term;
+            document.getElementById('flashcardDefinition').textContent = term.definition;
+            document.getElementById('cardNumber').textContent = flashcardIndex + 1;
+            
+            // Update progress bar
+            const progress = ((flashcardIndex + 1) / vocabulary.length) * 100;
+            document.getElementById('flashcardProgress').style.width = `${progress}%`;
+            
+            // Reset flip state
+            document.getElementById('flashcard').classList.remove('flipped');
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            flashcardIndex = (flashcardIndex + 1) % vocabulary.length;
+            updateFlashcard();
+        }
+
+        function previousCard() {
+            flashcardIndex = (flashcardIndex - 1 + vocabulary.length) % vocabulary.length;
+            updateFlashcard();
+        }
+
+        function shuffleCards() {
+            shuffledVocab = [...vocabulary].sort(() => Math.random() - 0.5);
+            flashcardIndex = 0;
+            updateFlashcard();
+            showToast('Cards shuffled!');
+        }
+
+        // Quiz Functions
+        function initQuiz() {
+            quizState = {
+                currentQuestion: 0,
+                score: 0,
+                questions: generateQuizQuestions(),
+                answered: false
+            };
+            
+            document.getElementById('quizContent').style.display = 'block';
+            document.getElementById('quizGameOver').classList.remove('active');
+            
+            loadQuizQuestion();
+        }
+
+        function generateQuizQuestions() {
+            const questions = [];
+            const shuffled = [...vocabulary].sort(() => Math.random() - 0.5);
+            
+            for (let i = 0; i < Math.min(10, shuffled.length); i++) {
+                const correct = shuffled[i];
+                const wrongOptions = [...vocabulary]
+                    .filter(v => v.term !== correct.term)
+                    .sort(() => Math.random() - 0.5)
+                    .slice(0, 3);
+                
+                const options = [correct, ...wrongOptions].sort(() => Math.random() - 0.5);
+                
+                questions.push({
+                    term: correct.term,
+                    definition: correct.definition,
+                    options: options.map(o => o.definition),
+                    correctIndex: options.findIndex(o => o.term === correct.term)
+                });
+            }
+            
+            return questions;
+        }
+
+        function loadQuizQuestion() {
+            const question = quizState.questions[quizState.currentQuestion];
+            
+            document.getElementById('questionText').textContent = `What is the definition of: ${question.term}?`;
+            document.getElementById('questionNumber').textContent = quizState.currentQuestion + 1;
+            document.getElementById('quizScore').textContent = quizState.score;
+            
+            const optionsContainer = document.getElementById('quizOptions');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // Update progress bar
+            const progress = ((quizState.currentQuestion + 1) / quizState.questions.length) * 100;
+            document.getElementById('quizProgress').style.width = `${progress}%`;
+            
+            document.getElementById('nextQuestionBtn').style.display = 'none';
+            quizState.answered = false;
+        }
+
+        function selectAnswer(index) {
+            if (quizState.answered) return;
+            
+            quizState.answered = true;
+            const question = quizState.questions[quizState.currentQuestion];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((option, i) => {
+                option.onclick = null;
+                if (i === question.correctIndex) {
+                    option.classList.add('correct');
+                } else if (i === index) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            if (index === question.correctIndex) {
+                quizState.score++;
+                showToast('Correct! 🎉', 'success');
+            } else {
+                showToast('Incorrect. Try again next time!', 'error');
+            }
+            
+            document.getElementById('nextQuestionBtn').style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            quizState.currentQuestion++;
+            
+            if (quizState.currentQuestion >= quizState.questions.length) {
+                endQuiz();
+            } else {
+                loadQuizQuestion();
+            }
+        }
+
+        function endQuiz() {
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('quizGameOver').classList.add('active');
+            
+            const correct = quizState.score;
+            const incorrect = quizState.questions.length - correct;
+            const accuracy = Math.round((correct / quizState.questions.length) * 100);
+            
+            document.getElementById('finalQuizScore').textContent = `${correct}/${quizState.questions.length}`;
+            document.getElementById('correctAnswers').textContent = correct;
+            document.getElementById('incorrectAnswers').textContent = incorrect;
+            document.getElementById('accuracyRate').textContent = `${accuracy}%`;
+        }
+
+        function restartQuiz() {
+            initQuiz();
+        }
+
+        // Matching Functions
+        function initMatching() {
+            // Select 10 random terms for matching
+            const selected = [...vocabulary].sort(() => Math.random() - 0.5).slice(0, 10);
+            
+            matchingState = {
+                selectedTerm: null,
+                selectedDefinition: null,
+                matches: 0,
+                attempts: 0,
+                terms: selected,
+                definitions: [...selected].sort(() => Math.random() - 0.5)
+            };
+            
+            document.getElementById('matchingGameOver').classList.remove('active');
+            
+            loadMatchingGame();
+        }
+
+        function loadMatchingGame() {
+            const termsColumn = document.getElementById('termsColumn');
+            const definitionsColumn = document.getElementById('definitionsColumn');
+            
+            termsColumn.innerHTML = '';
+            definitionsColumn.innerHTML = '';
+            
+            matchingState.terms.forEach((term, index) => {
+                const termDiv = document.createElement('div');
+                termDiv.className = 'match-item';
+                termDiv.textContent = term.term;
+                termDiv.dataset.index = index;
+                termDiv.onclick = () => selectTerm(index);
+                termsColumn.appendChild(termDiv);
+            });
+            
+            matchingState.definitions.forEach((def, index) => {
+                const defDiv = document.createElement('div');
+                defDiv.className = 'match-item';
+                defDiv.textContent = def.definition;
+                defDiv.dataset.index = index;
+                defDiv.dataset.termIndex = matchingState.terms.findIndex(t => t.term === def.term);
+                defDiv.onclick = () => selectDefinition(index);
+                definitionsColumn.appendChild(defDiv);
+            });
+            
+            updateMatchingStats();
+        }
+
+        function selectTerm(index) {
+            if (matchingState.terms[index].matched) return;
+            
+            // Clear previous selection
+            document.querySelectorAll('#termsColumn .match-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            matchingState.selectedTerm = index;
+            document.querySelector(`#termsColumn .match-item[data-index="${index}"]`).classList.add('selected');
+            
+            checkMatch();
+        }
+
+        function selectDefinition(index) {
+            if (matchingState.definitions[index].matched) return;
+            
+            // Clear previous selection
+            document.querySelectorAll('#definitionsColumn .match-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            matchingState.selectedDefinition = index;
+            document.querySelector(`#definitionsColumn .match-item[data-index="${index}"]`).classList.add('selected');
+            
+            checkMatch();
+        }
+
+        function checkMatch() {
+            if (matchingState.selectedTerm !== null && matchingState.selectedDefinition !== null) {
+                matchingState.attempts++;
+                
+                const term = matchingState.terms[matchingState.selectedTerm];
+                const definition = matchingState.definitions[matchingState.selectedDefinition];
+                
+                if (term.term === definition.term) {
+                    // Match found!
+                    term.matched = true;
+                    definition.matched = true;
+                    
+                    document.querySelector(`#termsColumn .match-item[data-index="${matchingState.selectedTerm}"]`).classList.add('matched');
+                    document.querySelector(`#definitionsColumn .match-item[data-index="${matchingState.selectedDefinition}"]`).classList.add('matched');
+                    
+                    matchingState.matches++;
+                    showToast('Match found! 🎯', 'success');
+                    
+                    if (matchingState.matches === matchingState.terms.length) {
+                        endMatching();
+                    }
+                } else {
+                    // No match
+                    showToast('Not a match. Try again!', 'error');
+                    
+                    setTimeout(() => {
+                        document.querySelectorAll('.match-item.selected').forEach(item => {
+                            item.classList.remove('selected');
+                        });
+                    }, 1000);
+                }
+                
+                matchingState.selectedTerm = null;
+                matchingState.selectedDefinition = null;
+                updateMatchingStats();
+            }
+        }
+
+        function updateMatchingStats() {
+            document.getElementById('matchCount').textContent = matchingState.matches;
+            document.getElementById('attemptCount').textContent = matchingState.attempts;
+            
+            // Update progress bar
+            const progress = (matchingState.matches / matchingState.terms.length) * 100;
+            document.getElementById('matchingProgress').style.width = `${progress}%`;
+        }
+
+        function endMatching() {
+            setTimeout(() => {
+                document.getElementById('matchingGameOver').classList.add('active');
+                document.getElementById('finalAttempts').textContent = matchingState.attempts;
+            }, 1000);
+        }
+
+        function restartMatching() {
+            initMatching();
+        }
+    </script>
+</body>
+</html>
